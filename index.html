@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviator Mini Game</title>
+<style>
+  body {
+    font-family: Poppins, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    padding: 50px 20px;
+  }
+
+  h1 { color: #4caf50; }
+
+  #plane {
+    font-size: 50px;
+    transition: transform 0.3s ease-in-out;
+  }
+
+  #multiplier {
+    font-size: 2.5rem;
+    margin: 20px 0;
+  }
+
+  button {
+    padding: 10px 20px;
+    margin: 10px;
+    background: #4caf50;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    background: gray;
+    cursor: not-allowed;
+  }
+
+  #result {
+    font-size: 1.2rem;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+  <h1>✈️ Aviator Mini Game</h1>
+  <div id="plane">🛩️</div>
+  <div id="multiplier">1.00x</div>
+  <button id="startBtn">Start</button>
+  <button id="cashoutBtn" disabled>Cash Out</button>
+  <div id="result"></div>
+
+  <script>
+    let multiplier = 1.00;
+    let interval;
+    let crashed = false;
+
+    const plane = document.getElementById("plane");
+    const multDisplay = document.getElementById("multiplier");
+    const startBtn = document.getElementById("startBtn");
+    const cashoutBtn = document.getElementById("cashoutBtn");
+    const result = document.getElementById("result");
+
+    function randomCrashPoint() {
+      return (Math.random() * 10 + 1).toFixed(2); // random 1x–11x
+    }
+
+    startBtn.addEventListener("click", () => {
+      multiplier = 1.00;
+      crashed = false;
+      const crashPoint = randomCrashPoint();
+      result.textContent = "";
+      startBtn.disabled = true;
+      cashoutBtn.disabled = false;
+
+      interval = setInterval(() => {
+        multiplier += 0.05;
+        multDisplay.textContent = multiplier.toFixed(2) + "x";
+        plane.style.transform = `translateY(${-multiplier * 5}px)`;
+
+        if (multiplier >= crashPoint) {
+          clearInterval(interval);
+          crashed = true;
+          result.textContent = "💥 Plane crashed at " + crashPoint + "x!";
+          cashoutBtn.disabled = true;
+          startBtn.disabled = false;
+          plane.style.transform = "translateY(0)";
+        }
+      }, 100);
+    });
+
+    cashoutBtn.addEventListener("click", () => {
+      if (!crashed) {
+        clearInterval(interval);
+        result.textContent = "💰 You cashed out at " + multiplier.toFixed(2) + "x!";
+        cashoutBtn.disabled = true;
+        startBtn.disabled = false;
+        plane.style.transform = "translateY(0)";
+      }
+    });
+  </script>
+</body>
+</html>
